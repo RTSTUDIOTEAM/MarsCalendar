@@ -71,39 +71,72 @@
       border-color: rgba(52, 211, 153, 0.22);
     }
 
-    .mars-map-box {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 2 / 1;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background-color: #3d1c12;
-      cursor: crosshair;
-      user-select: none;
-    }
-
-    .mars-map-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    .mars-map-pin {
-      position: absolute;
-      width: 14px;
-      height: 14px;
-      margin-left: -7px;
-      margin-top: -7px;
-      border-radius: 9999px;
-      background: #ff6b4a;
-      border: 2px solid #ffffff;
-      box-shadow: 0 0 0 4px rgba(255, 107, 74, 0.35), 0 4px 12px rgba(0, 0, 0, 0.7);
-      pointer-events: none;
-      transition: left 0.12s ease, top 0.12s ease;
-    }
-
     .hidden { display: none !important; }
+
+    /* Tam Ekran (Sadece Saat & Tarih) Modu */
+    body.fullscreen-mode {
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    body.fullscreen-mode #appContainer {
+      max-width: 100%;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    body.fullscreen-mode #mainHeader,
+    body.fullscreen-mode #datePickerPanel,
+    body.fullscreen-mode #statusBanner,
+    body.fullscreen-mode #dateCardSection,
+    body.fullscreen-mode #techCardSection {
+      display: none !important;
+    }
+    body.fullscreen-mode #exitFullscreenBar {
+      display: flex !important;
+    }
+    body.fullscreen-mode #heroClockCard {
+      width: 100%;
+      max-width: 68rem;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 1.75rem;
+      padding: 2rem 1rem;
+    }
+    body.fullscreen-mode #heroClockCard > div:first-child {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    body.fullscreen-mode #heroClockCard > div:last-child {
+      text-align: center;
+    }
+    body.fullscreen-mode #marsClockDisplay {
+      font-size: clamp(3.75rem, 13vw, 9rem);
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+    }
+    body.fullscreen-mode #marsDateHeadline {
+      font-size: clamp(1.5rem, 4.2vw, 3.1rem);
+      line-height: 1.2;
+    }
+    body.fullscreen-mode #seasonBadge,
+    body.fullscreen-mode #workStatusBadge,
+    body.fullscreen-mode #earthEquivalentText,
+    body.fullscreen-mode #clockSubLabel {
+      font-size: 1rem;
+    }
 
     .max-w-4xl { max-width: 56rem; width: 100%; }
     .mx-auto { margin-left: auto; margin-right: auto; }
@@ -116,16 +149,15 @@
     .p-6 { padding: 1.5rem; }
     .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
     .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
-    .mt-0\.5 { margin-top: 0.125rem; }
     .mt-1 { margin-top: 0.25rem; }
     .mt-3 { margin-top: 0.75rem; }
     .mt-4 { margin-top: 1rem; }
     .pt-1 { padding-top: 0.25rem; }
     .pt-3 { padding-top: 0.75rem; }
+    .pt-4 { padding-top: 1rem; }
 
     .space-y-1 > * + * { margin-top: 0.25rem; }
     .space-y-1\.5 > * + * { margin-top: 0.375rem; }
-    .space-y-2 > * + * { margin-top: 0.5rem; }
     .space-y-3 > * + * { margin-top: 0.75rem; }
     .space-y-4 > * + * { margin-top: 1rem; }
     .space-y-5 > * + * { margin-top: 1.25rem; }
@@ -158,8 +190,8 @@
       .md\:items-center { align-items: center; }
       .md\:justify-between { justify-content: space-between; }
       .md\:text-right { text-align: right; }
+      .md\:p-5 { padding: 1.25rem; }
       .md\:p-6 { padding: 1.5rem; }
-      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
@@ -216,9 +248,17 @@
   </style>
 </head>
 <body>
-  <div class="max-w-4xl mx-auto px-4 py-6 space-y-5">
+  <!-- Tam Ekran Modundan Çıkış Çubuğu -->
+  <div id="exitFullscreenBar" class="hidden" style="position:fixed;top:1.25rem;right:1.25rem;z-index:50;align-items:center;gap:0.5rem;">
+    <button onclick="exitFullScreenMode()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-space-850 text-gray-100 border border-white/10 transition flex items-center gap-1.5" title="Tam ekrandan çık (ESC)">
+      <span>✕</span>
+      <span>Geri Çık</span>
+    </button>
+  </div>
+
+  <div id="appContainer" class="max-w-4xl mx-auto px-4 py-6 space-y-5">
     <!-- Üst Başlık ve Hızlı Kontroller -->
-    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <header id="mainHeader" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-8 h-8 rounded-full bg-mars flex items-center justify-center shrink-0 font-bold text-sm">M</div>
         <div>
@@ -230,29 +270,15 @@
       <div class="flex flex-wrap items-center gap-2">
         <button onclick="setLiveMode()" id="btnLive" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-mars text-white transition">Şu An</button>
         <button onclick="jumpToYear(1)" class="px-3 py-1.5 rounded-full text-xs font-medium bg-space-850 text-gray-200 border border-white/10 transition">1. Yıl (1 Oca 2027)</button>
-        <button onclick="jumpToYear(2)" class="px-3 py-1.5 rounded-full text-xs font-medium bg-space-850 text-gray-200 border border-white/10 transition">2. Yıl (29 M-Ocak)</button>
-        <button onclick="toggleDatePicker()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-space-850 text-gray-200 border border-white/10 transition flex items-center gap-1.5">
-          <svg width="14" height="14" style="width:14px;height:14px;flex-shrink:0;" class="text-mars" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        <button onclick="jumpToYear(2)" class="px-3 py-1.5 rounded-full text-xs font-medium bg-space-850 text-gray-200 border border-white/10 transition">2. Yıl (29 Ocak)</button>
+        <button onclick="enterFullScreenMode()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-space-850 text-mars-light border border-white/10 transition flex items-center gap-1.5" title="Sadece büyük saat ve tarihi göster">
+          <svg width="14" height="14" style="width:14px;height:14px;flex-shrink:0;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>
           </svg>
-          Tarih Seç
+          Full Ekran Modu
         </button>
       </div>
     </header>
-
-    <!-- Tarih Simülasyon Paneli -->
-    <section id="datePickerPanel" class="card p-4 hidden">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <div class="text-sm font-semibold text-white">Dünya Tarihine Göre Simüle Et</div>
-          <div class="text-xs text-gray-400">Seçtiğin Dünya tarihinde Mars saati ve takvimi hesaplanır.</div>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <input type="datetime-local" id="simDateInput" />
-          <button onclick="applySimulatedDate()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-mars text-white transition">Uygula</button>
-        </div>
-      </div>
-    </section>
 
     <!-- Durum Bannerı -->
     <section id="statusBanner" class="card p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
@@ -261,654 +287,262 @@
     </section>
 
     <!-- Ana Saat ve Güncel Mars Tarihi Kartı -->
-    <section class="card p-5 md:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <section id="heroClockCard" class="card p-5 md:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div class="space-y-1.5">
         <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
           <span id="seasonBadge" class="text-mars-light">Kış Mevsimi</span>
           <span class="text-gray-500">•</span>
           <span id="workStatusBadge" class="text-emerald-400">Tam Gün Mesai</span>
         </div>
-        <div id="marsDateHeadline" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">1. Yıl • 1 M-Ocak • Pzt</div>
-        <div id="earthEquivalentText" class="text-xs text-gray-400">Dünya Karşılığı: 1 Ocak 2027, 00:00</div>
+        <div id="marsDateHeadline" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">1. Yıl • 1 Ocak • Pzt</div>
+        <div id="earthEquivalentText" class="text-xs text-gray-400">Sistem Saati Karşılığı: 1 Ocak 2027, 00:00</div>
       </div>
 
       <div class="md:text-right">
         <div id="marsClockDisplay" class="font-mono text-3xl sm:text-4xl font-bold tracking-wider text-white tabular-nums">00:00:00</div>
-        <div id="clockSubLabel" class="text-xs text-gray-400 mt-1">Yerel Mars Saati</div>
-        <div id="localCoordOffsetLabel" class="text-[11px] font-mono text-mars-light mt-0.5">39.93°K • 16.43°D • 24s40dk Fark: +02:15:11</div>
+        <div id="clockSubLabel" class="text-xs text-gray-400 mt-1">Sistem Saatine Göre Mars Saati</div>
       </div>
     </section>
 
-    <!-- 1. Açılır Kapanır Bölüm: HARİTA -->
-    <section class="card p-4 md:p-5">
-      <button onclick="toggleSection('map')" class="w-full flex items-center justify-between text-left">
-        <div>
-          <div class="text-base font-bold text-white">Harita</div>
-          <div id="mapHeaderSummary" class="text-xs text-gray-400">0°–90° Koordinat Sistemi • 39.93°K • 16.43°D</div>
-        </div>
-        <span id="mapChevron" class="text-gray-400 text-xs">▼</span>
-      </button>
-
-      <div id="mapSectionBody" class="hidden mt-4 pt-4 border-t border-white/10 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <p class="text-xs text-gray-400">Enlem (K/G) aynen korunur; Boylam (D/B) 2'ye bölünerek 0°–90° Mars meridyeni hesaplanır ve saat/takvim otomatik güncellenir.</p>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="useCurrentEarthLocation()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-mars text-white transition">Konumumu Algıla</button>
-            <button onclick="resetMarsPrimeMeridian()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-space-850 border border-white/10 text-gray-200 transition">0° Sıfır Noktası</button>
+    <!-- Takvim Kartı -->
+    <section id="dateCardSection" class="card p-4 md:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="stepMonth(-1)" class="w-8 h-8 rounded-lg bg-space-850 border border-white/10 flex items-center justify-center text-gray-200" aria-label="Önceki Ay">‹</button>
+          <div>
+            <div id="calMonthTitle" class="text-lg font-bold text-white">Ocak • 1. Mars Yılı</div>
+            <div id="calMonthMeta" class="text-xs text-gray-400">1. Ay / 24 • 28 Sol • Kış</div>
           </div>
+          <button onclick="stepMonth(1)" class="w-8 h-8 rounded-lg bg-space-850 border border-white/10 flex items-center justify-center text-gray-200" aria-label="Sonraki Ay">›</button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end p-3.5 rounded-xl bg-space-950 border border-white/10">
-          <div class="space-y-1">
-            <label for="earthLatInput" class="block text-xs text-gray-400">Dünya Enlemi (-90..+90)</label>
-            <input type="number" id="earthLatInput" step="0.01" min="-90" max="90" value="39.93" class="w-full" onchange="applyManualEarthCoords()" />
-          </div>
-          <div class="space-y-1">
-            <label for="earthLonInput" class="block text-xs text-gray-400">Dünya Boylamı (-180..+180)</label>
-            <input type="number" id="earthLonInput" step="0.01" min="-180" max="180" value="32.86" class="w-full" onchange="applyManualEarthCoords()" />
-          </div>
-          <div class="p-2.5 rounded-lg bg-space-850 border border-white/10 space-y-0.5">
-            <div class="text-[11px] text-gray-400">Hesaplanan Mars Konumu (0°–90°)</div>
-            <div id="marsCoordReadout" class="font-mono text-sm font-bold text-mars-light">39.93°K • 16.43°D</div>
-            <div id="marsCoordRuleNote" class="text-[11px] text-gray-400">Enlem korundu • Boylam ÷ 2</div>
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <div class="flex justify-between text-[11px] font-mono text-gray-400">
-            <span>90°B</span>
-            <span>181 Paralel • 180 Meridyen (7,5° Kareler)</span>
-            <span>90°D</span>
-          </div>
-          <div id="marsMapBox" class="mars-map-box" onclick="handleMapClick(event)" title="Haritada bir noktaya tıklayarak Mars konumunu güncelle">
-            <canvas id="marsMapCanvas" class="mars-map-canvas"></canvas>
-            <div id="marsMapPin" class="mars-map-pin" style="left: 59.13%; top: 27.82%;"></div>
-          </div>
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs text-gray-400">
-            <span id="locationStatusNote">Varsayılan referans konum: Ankara (39.93°K, 32.86°D → Mars: 39.93°K, 16.43°D).</span>
-            <span id="locationSolarShiftText" class="font-mono text-gray-300">Koloni Kayması: +02:15:11</span>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-          <div class="p-3.5 rounded-xl bg-space-950 border border-white/10 space-y-1.5">
-            <div class="font-semibold text-white">Meridyen Dakika Değerleri</div>
-            <div class="flex justify-between text-gray-300 font-mono">
-              <span>1 Meridyen (24s):</span>
-              <span>8 dk 00,0 sn (7,5° = 60 dk)</span>
-            </div>
-            <div class="flex justify-between text-mars-light font-mono">
-              <span>1 Meridyen (24s 40dk):</span>
-              <span>8 dk 13,3 sn (7,5° = 61 dk 40 sn)</span>
-            </div>
-            <div id="meridianTimeReadout" class="text-[11px] text-gray-400 pt-0.5"></div>
-          </div>
-
-          <div class="p-3.5 rounded-xl bg-space-950 border border-white/10 space-y-1.5">
-            <div class="font-semibold text-white">Gerçek Yüzey Mesafeleri (Km)</div>
-            <div class="flex justify-between text-gray-300 font-mono">
-              <span>1 Paralel Aralığı:</span>
-              <span>~59,0 km (181 çizgi / 180 aralık)</span>
-            </div>
-            <div id="meridianKmReadout" class="flex justify-between text-emerald-400 font-mono"></div>
-            <div class="text-[11px] text-gray-400 pt-0.5">
-              Ekvator (0°): ~118,6 km • Ankara Enlemi (40°K): ~90,8 km • Kutuplar (90°): 0,0 km
-            </div>
-          </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="jumpToCurrentMonth()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-space-850 border border-white/10 text-gray-200">Bugüne Dön</button>
+          <select id="quickMonthSelect" onchange="jumpToMonth(parseInt(this.value, 10))"></select>
         </div>
       </div>
-    </section>
 
-    <!-- 2. Açılır Kapanır Bölüm: TARİH (Takvim) -->
-    <section class="card p-4 md:p-5">
-      <button onclick="toggleSection('date')" class="w-full flex items-center justify-between text-left">
-        <div>
-          <div class="text-base font-bold text-white">Tarih</div>
-          <div id="dateHeaderSummary" class="text-xs text-gray-400">M-Ocak • 1. Mars Yılı • 8 Günlük Hafta</div>
-        </div>
-        <span id="dateChevron" class="text-gray-400 text-xs">▲</span>
-      </button>
-
-      <div id="dateSectionBody" class="mt-4 pt-4 border-t border-white/10 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <button onclick="stepMonth(-1)" class="w-8 h-8 rounded-lg bg-space-850 border border-white/10 flex items-center justify-center text-gray-200" aria-label="Önceki Ay">‹</button>
-            <div>
-              <div id="calMonthTitle" class="text-lg font-bold text-white">M-Ocak • 1. Mars Yılı</div>
-              <div id="calMonthMeta" class="text-xs text-gray-400">1. Ay / 24 • 28 Sol • Kış</div>
-            </div>
-            <button onclick="stepMonth(1)" class="w-8 h-8 rounded-lg bg-space-850 border border-white/10 flex items-center justify-center text-gray-200" aria-label="Sonraki Ay">›</button>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="jumpToCurrentMonth()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-space-850 border border-white/10 text-gray-200">Bugüne Dön</button>
-            <select id="quickMonthSelect" onchange="jumpToMonth(parseInt(this.value, 10))"></select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-8 gap-1.5 text-center text-xs font-semibold">
-          <div class="py-1.5 text-gray-300">Pzt</div>
-          <div class="py-1.5 text-gray-300">Sal</div>
-          <div class="py-1.5 text-mars-light">Slt</div>
-          <div class="py-1.5 text-gray-300">Çrş</div>
-          <div class="py-1.5 text-gray-300">Prş</div>
-          <div class="py-1.5 text-amber-300">Cum</div>
-          <div class="py-1.5 text-emerald-400">Cmt</div>
-          <div class="py-1.5 text-emerald-400">Paz</div>
-        </div>
-
-        <div id="calendarGrid" class="grid grid-cols-8 gap-1.5"></div>
-
-        <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
-          <div id="selectedDaySummary" class="font-medium text-gray-200">1 M-Ocak, 1. Yıl (Pzt) • Tam Gün Mesai</div>
-          <div id="selectedDayEarth" class="text-gray-400">Dünya Tarihi: 1 Ocak 2027</div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-4 text-xs text-gray-400 pt-1">
-          <span class="flex items-center gap-1.5"><span class="text-emerald-400 font-bold">✓</span> Geçen gün</span>
-          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border border-mars bg-mars/30 inline-block"></span> Bugün</span>
-          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/15 border border-emerald-500/20 inline-block"></span> Tatil (Cmt–Paz)</span>
-          <span class="flex items-center gap-1.5"><span class="text-amber-300 font-semibold">Cum</span> Yarım gün mesai</span>
-        </div>
+      <div class="grid grid-cols-8 gap-1.5 text-center text-xs font-semibold">
+        <div class="py-1.5 text-gray-300">Pzt</div>
+        <div class="py-1.5 text-gray-300">Sal</div>
+        <div class="py-1.5 text-mars-light">Slt</div>
+        <div class="py-1.5 text-gray-300">Çrş</div>
+        <div class="py-1.5 text-gray-300">Prş</div>
+        <div class="py-1.5 text-amber-300">Cum</div>
+        <div class="py-1.5 text-emerald-400">Cmt</div>
+        <div class="py-1.5 text-emerald-400">Paz</div>
       </div>
-    </section>
 
-    <!-- Teknik Detaylar -->
-    <section class="card p-4">
-      <button onclick="toggleTechDetails()" class="w-full flex items-center justify-between text-left text-sm font-semibold text-gray-200">
-        <span>Teknik Detaylar / Sistem Nasıl Çalışır?</span>
-        <span id="techChevron" class="text-gray-400 text-xs">▼</span>
-      </button>
-      <div id="techDetailsPanel" class="hidden mt-3 pt-3 border-t border-white/10 space-y-3 text-xs text-gray-300">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div class="p-3 rounded-xl bg-space-950 border border-white/5 space-y-1">
-            <div class="font-semibold text-white">22 Yıllık Döngü &amp; Artık Günler</div>
-            <p>Normal yıl 668 sol. Çift yıllarda 29 M-Ocak (669 sol), 11. yıllarda 29 M-Haziran, 22. süper artık yıllarda hem 29 M-Ocak hem 29 M-Eylül eklenir (670 sol).</p>
-          </div>
-          <div class="p-3 rounded-xl bg-space-950 border border-white/5 space-y-1">
-            <div class="font-semibold text-white">8 Günlük Hafta &amp; Mesai</div>
-            <p>Pzt–Prş tam mesai, Cum yarım gün mesai, Cmt–Paz tatil (%31,25 dinlenme). Hafta kesintisiz akar.</p>
-          </div>
-          <div class="p-3 rounded-xl bg-space-950 border border-white/5 space-y-1">
-            <div class="font-semibold text-white">40 Dk Bekleme &amp; 145-Sol Sıçrama</div>
-            <p>Her gece yarısı +40 dk duraklama olur. Her 145 solda bir bu bekleme atlanıp saat 1 sa 0 dk 10 sn ileri alınır.</p>
-          </div>
-        </div>
-        <div id="liveCycleStats" class="text-gray-400 font-mono"></div>
+      <div id="calendarGrid" class="grid grid-cols-8 gap-1.5"></div>
+
+      <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+        <div id="selectedDaySummary" class="font-medium text-gray-200">1 Ocak, 1. Yıl (Pzt) • Tam Gün Mesai</div>
+        <div id="selectedDayEarth" class="text-gray-400">Dünya Tarihi: 1 Ocak 2027</div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 text-xs text-gray-400 pt-1">
+        <span class="flex items-center gap-1.5"><span class="text-emerald-400 font-bold">✓</span> Geçen gün</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border border-mars bg-mars/30 inline-block"></span> Bugün</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/15 border border-emerald-500/20 inline-block"></span> Tatil (Cmt–Paz)</span>
+        <span class="flex items-center gap-1.5"><span class="text-amber-300 font-semibold">Cum</span> Yarım gün mesai</span>
       </div>
     </section>
   </div>
 
   <script>
-    const EPOCH_UTC_MS = Date.UTC(2027, 0, 1, 0, 0, 0);
+    // Sistem yerel saatine göre 1 Ocak 2027, 00:00 başlangıç çivisi
+    const EPOCH_MS = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
 
     const REAL_SOL_SECONDS = 24 * 3600 + 39 * 60 + 35.24;
-    const COLONY_DAY_SECONDS = 24 * 3600 + 40 * 60;
-    const STANDARD_DAY_SECONDS = 24 * 3600;
     const NIGHT_PAUSE_SECONDS = 40 * 60;
     const JUMP_INTERVAL_SOLS = 145;
     const JUMP_ADVANCE_SECONDS = 3600 + 10;
-    const MAX_MARS_AXIS_DEG = 90;
-
-    const MARS_POLAR_CIRCUMFERENCE_KM = 21244;
-    const MARS_EQUATOR_CIRCUMFERENCE_KM = 21344;
 
     const BASE_MONTHS = [
-      { name: 'M-Ocak', type: 'Tanıdık', season: 'Kış', baseDays: 28 },
-      { name: 'M-Uba', type: 'Ara', season: 'Kış', baseDays: 28 },
-      { name: 'M-Şubat', type: 'Tanıdık', season: 'Kış', baseDays: 28 },
-      { name: 'M-Lai', type: 'Ara', season: 'Kış', baseDays: 27 },
-      { name: 'M-Mart', type: 'Tanıdık', season: 'Kış', baseDays: 28 },
-      { name: 'M-Hoy', type: 'Ara', season: 'İlkbahar', baseDays: 28 },
-      { name: 'M-Nisan', type: 'Tanıdık', season: 'İlkbahar', baseDays: 28 },
-      { name: 'M-Tayu', type: 'Ara', season: 'İlkbahar', baseDays: 27 },
-      { name: 'M-Mayıs', type: 'Tanıdık', season: 'İlkbahar', baseDays: 28 },
-      { name: 'M-Ufur', type: 'Ara', season: 'İlkbahar', baseDays: 28 },
-      { name: 'M-Haziran', type: 'Tanıdık', season: 'İlkbahar', baseDays: 28 },
-      { name: 'M-Perto', type: 'Ara', season: 'Yaz', baseDays: 27 },
-      { name: 'M-Temmuz', type: 'Tanıdık', season: 'Yaz', baseDays: 28 },
-      { name: 'M-Ao', type: 'Ara', season: 'Yaz', baseDays: 28 },
-      { name: 'M-Ağustos', type: 'Tanıdık', season: 'Yaz', baseDays: 28 },
-      { name: 'M-Rup', type: 'Ara', season: 'Yaz', baseDays: 27 },
-      { name: 'M-Eylül', type: 'Tanıdık', season: 'Yaz', baseDays: 28 },
-      { name: 'M-Yur', type: 'Ara', season: 'Sonbahar', baseDays: 28 },
-      { name: 'M-Ekim', type: 'Tanıdık', season: 'Sonbahar', baseDays: 28 },
-      { name: 'M-Wop', type: 'Ara', season: 'Sonbahar', baseDays: 27 },
-      { name: 'M-Kasım', type: 'Tanıdık', season: 'Sonbahar', baseDays: 28 },
-      { name: 'M-Klas', type: 'Ara', season: 'Sonbahar', baseDays: 28 },
-      { name: 'M-Aralık', type: 'Tanıdık', season: 'Sonbahar', baseDays: 28 },
-      { name: 'M-Qur', type: 'Ara', season: 'Sonbahar', baseDays: 29 }
+      { name: 'Ocak', type: 'Tanıdık', season: 'Kış', baseDays: 28 },
+      { name: 'Uba', type: 'Ara', season: 'Kış', baseDays: 28 },
+      { name: 'Şubat', type: 'Tanıdık', season: 'Kış', baseDays: 28 },
+      { name: 'Lai', type: 'Ara', season: 'Kış', baseDays: 27 },
+      { name: 'Mart', type: 'Tanıdık', season: 'Kış', baseDays: 28 },
+      { name: 'Hoy', type: 'Ara', season: 'İlkbahar', baseDays: 28 },
+      { name: 'Nisan', type: 'Tanıdık', season: 'İlkbahar', baseDays: 28 },
+      { name: 'Tayu', type: 'Ara', season: 'İlkbahar', baseDays: 27 },
+      { name: 'Mayıs', type: 'Tanıdık', season: 'İlkbahar', baseDays: 28 },
+      { name: 'Ufur', type: 'Ara', season: 'İlkbahar', baseDays: 28 },
+      { name: 'Haziran', type: 'Tanıdık', season: 'İlkbahar', baseDays: 28 },
+      { name: 'Perto', type: 'Ara', season: 'Yaz', baseDays: 27 },
+      { name: 'Temmuz', type: 'Tanıdık', season: 'Yaz', baseDays: 28 },
+      { name: 'Ao', type: 'Ara', season: 'Yaz', baseDays: 28 },
+      { name: 'Ağustos', type: 'Tanıdık', season: 'Yaz', baseDays: 28 },
+      { name: 'Rup', type: 'Ara', season: 'Yaz', baseDays: 27 },
+      { name: 'Eylül', type: 'Tanıdık', season: 'Yaz', baseDays: 28 },
+      { name: 'Yur', type: 'Ara', season: 'Sonbahar', baseDays: 28 },
+      { name: 'Ekim', type: 'Tanıdık', season: 'Sonbahar', baseDays: 28 },
+      { name: 'Wop', type: 'Ara', season: 'Sonbahar', baseDays: 27 },
+      { name: 'Kasım', type: 'Tanıdık', season: 'Sonbahar', baseDays: 28 },
+      { name: 'Klas', type: 'Ara', season: 'Sonbahar', baseDays: 28 },
+      { name: 'Aralık', type: 'Tanıdık', season: 'Sonbahar', baseDays: 28 },
+      { name: 'Qur', type: 'Ara', season: 'Sonbahar', baseDays: 29 }
     ];
 
     const WEEKDAYS = ['Pzt', 'Sal', 'Slt', 'Çrş', 'Prş', 'Cum', 'Cmt', 'Paz'];
 
     let isLiveMode = true;
-    let simulatedUtcMs = Date.now();
+    let simulatedSystemMs = Date.now();
     let viewYear = 1;
     let viewMonthIndex = 0;
     let selectedDayOfMonth = 1;
 
-    let marsSignedLat = 39.93;
-    let marsSignedLon = 16.43;
-
-    function toggleSection(sectionName) {
-      if (sectionName === 'map') {
-        const body = document.getElementById('mapSectionBody');
-        const chevron = document.getElementById('mapChevron');
-        if (!body) return;
-        const isHidden = body.classList.toggle('hidden');
-        if (chevron) chevron.textContent = isHidden ? '▼' : '▲';
-        if (!isHidden) {
-          requestAnimationFrame(updateMapPinAndReadouts);
-        }
-      } else if (sectionName === 'date') {
-        const body = document.getElementById('dateSectionBody');
-        const chevron = document.getElementById('dateChevron');
-        if (!body) return;
-        const isHidden = body.classList.toggle('hidden');
-        if (chevron) chevron.textContent = isHidden ? '▼' : '▲';
-      }
-    }
-
-    function convertEarthToMarsCoords(earthLatDeg, earthLonDeg) {
-      const clampedLat = Math.max(-90, Math.min(90, Number(earthLatDeg) || 0));
-      const clampedLon = Math.max(-180, Math.min(180, Number(earthLonDeg) || 0));
-      return {
-        marsLatDeg: clampedLat,
-        marsLonDeg: clampedLon / 2
-      };
-    }
-
-    function getLongitudeOffsetSeconds(marsLonDeg) {
-      return marsLonDeg * (COLONY_DAY_SECONDS / 180);
-    }
-
-    function getStandardLongitudeOffsetSeconds(marsLonDeg) {
-      return marsLonDeg * (STANDARD_DAY_SECONDS / 180);
-    }
-
-    function getMeridianKmAtLatitude(latDeg) {
-      const clampedLat = Math.max(-90, Math.min(90, Number(latDeg) || 0));
-      if (Math.abs(clampedLat) >= 90) return 0;
-      const rad = (clampedLat * Math.PI) / 180;
-      const degEquatorialKm = MARS_EQUATOR_CIRCUMFERENCE_KM / 360;
-      return (degEquatorialKm * 2) * Math.cos(rad);
-    }
-
-    function formatSignedOffsetHMS(offsetSec) {
-      const sign = offsetSec >= 0 ? '+' : '-';
-      const absSec = Math.round(Math.abs(offsetSec));
-      const hh = String(Math.floor(absSec / 3600)).padStart(2, '0');
-      const mm = String(Math.floor((absSec % 3600) / 60)).padStart(2, '0');
-      const ss = String(absSec % 60).padStart(2, '0');
-      return `${sign}${hh}:${mm}:${ss}`;
-    }
-
-    function formatMarsCoordText(latDeg, lonDeg) {
-      const latHemi = latDeg >= 0 ? 'K' : 'G';
-      const lonHemi = lonDeg >= 0 ? 'D' : 'B';
-      return `${Math.abs(latDeg).toFixed(2)}°${latHemi} • ${Math.abs(lonDeg).toFixed(2)}°${lonHemi}`;
-    }
-
-    function drawMarsSurfaceMap() {
-      const canvas = document.getElementById('marsMapCanvas');
-      const box = document.getElementById('marsMapBox');
-      if (!canvas || !box) return;
-
-      const rect = box.getBoundingClientRect();
-      const width = Math.max(300, Math.floor(rect.width || 640));
-      const height = Math.max(150, Math.floor(rect.height || 320));
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-      }
-
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      const baseGrad = ctx.createLinearGradient(0, 0, 0, height);
-      baseGrad.addColorStop(0.0, '#d8d4cf');
-      baseGrad.addColorStop(0.08, '#8f472e');
-      baseGrad.addColorStop(0.32, '#b85d3b');
-      baseGrad.addColorStop(0.50, '#a84f32');
-      baseGrad.addColorStop(0.72, '#8b3e26');
-      baseGrad.addColorStop(0.92, '#73321e');
-      baseGrad.addColorStop(1.0, '#d5d1cc');
-      ctx.fillStyle = baseGrad;
-      ctx.fillRect(0, 0, width, height);
-
-      const patches = [
-        { x: 0.20, y: 0.42, rx: 0.13, ry: 0.14, color: 'rgba(205, 112, 72, 0.35)' },
-        { x: 0.34, y: 0.54, rx: 0.11, ry: 0.05, color: 'rgba(58, 24, 16, 0.42)' },
-        { x: 0.56, y: 0.46, rx: 0.18, ry: 0.18, color: 'rgba(66, 30, 20, 0.36)' },
-        { x: 0.72, y: 0.62, rx: 0.09, ry: 0.07, color: 'rgba(236, 238, 242, 0.52)' },
-        { x: 0.84, y: 0.40, rx: 0.12, ry: 0.12, color: 'rgba(184, 92, 58, 0.32)' }
-      ];
-      for (const p of patches) {
-        const g = ctx.createRadialGradient(
-          p.x * width, p.y * height, 2,
-          p.x * width, p.y * height, Math.max(p.rx * width, p.ry * height)
-        );
-        g.addColorStop(0, p.color);
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, width, height);
-      }
-
-      const stepDeg = 7.5;
-      const totalSpanDeg = MAX_MARS_AXIS_DEG * 2;
-      ctx.lineWidth = 1;
-      for (let lon = -MAX_MARS_AXIS_DEG; lon <= MAX_MARS_AXIS_DEG; lon += stepDeg) {
-        const x = ((lon + MAX_MARS_AXIS_DEG) / totalSpanDeg) * width;
-        const isMajor = Math.abs(lon) % 15 === 0;
-        ctx.strokeStyle = isMajor ? 'rgba(255, 238, 170, 0.28)' : 'rgba(255, 238, 170, 0.13)';
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, height);
-        ctx.stroke();
-      }
-
-      for (let lat = -MAX_MARS_AXIS_DEG; lat <= MAX_MARS_AXIS_DEG; lat += 15) {
-        const y = ((MAX_MARS_AXIS_DEG - lat) / totalSpanDeg) * height;
-        const isMajor = Math.abs(lat) % 30 === 0;
-        ctx.strokeStyle = isMajor ? 'rgba(255, 238, 170, 0.26)' : 'rgba(255, 238, 170, 0.12)';
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(width, y);
-        ctx.stroke();
-      }
-
-      ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(0, height / 2);
-      ctx.lineTo(width, height / 2);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(width / 2, 0);
-      ctx.lineTo(width / 2, height);
-      ctx.stroke();
-    }
-
-    function updateMapPinAndReadouts() {
-      drawMarsSurfaceMap();
-
-      const pin = document.getElementById('marsMapPin');
-      if (pin) {
-        const leftPct = ((marsSignedLon + MAX_MARS_AXIS_DEG) / (MAX_MARS_AXIS_DEG * 2)) * 100;
-        const topPct = ((MAX_MARS_AXIS_DEG - marsSignedLat) / (MAX_MARS_AXIS_DEG * 2)) * 100;
-        pin.style.left = `${Math.max(0, Math.min(100, leftPct))}%`;
-        pin.style.top = `${Math.max(0, Math.min(100, topPct))}%`;
-      }
-
-      const coordText = formatMarsCoordText(marsSignedLat, marsSignedLon);
-      const colonyOffsetSec = getLongitudeOffsetSeconds(marsSignedLon);
-      const stdOffsetSec = getStandardLongitudeOffsetSeconds(marsSignedLon);
-      const colonyOffsetStr = formatSignedOffsetHMS(colonyOffsetSec);
-      const stdOffsetStr = formatSignedOffsetHMS(stdOffsetSec);
-      const merKm = getMeridianKmAtLatitude(marsSignedLat);
-
-      setText('mapHeaderSummary', `0°–90° Koordinat Sistemi • ${coordText}`);
-      setText('marsCoordReadout', coordText);
-      setText(
-        'marsCoordRuleNote',
-        `Enlem: ${Math.abs(marsSignedLat).toFixed(2)}°${marsSignedLat >= 0 ? 'K' : 'G'} (aynı) • Boylam: ${Math.abs(marsSignedLon).toFixed(2)}°${marsSignedLon >= 0 ? 'D' : 'B'} (÷2)`
-      );
-      setText('localCoordOffsetLabel', `${coordText} • 24s40dk Fark: ${colonyOffsetStr}`);
-      setText('locationSolarShiftText', `Koloni Kayması: ${colonyOffsetStr}`);
-      setText(
-        'meridianTimeReadout',
-        `${Math.abs(marsSignedLon).toFixed(2)}°${marsSignedLon >= 0 ? 'D' : 'B'} kayması: 24s modunda ${stdOffsetStr} • 24s 40dk modunda ${colonyOffsetStr}`
-      );
-      setText(
-        'meridianKmReadout',
-        `1 Meridyen Aralığı (${Math.abs(marsSignedLat).toFixed(1)}°${marsSignedLat >= 0 ? 'K' : 'G'}): ~${merKm.toFixed(1)} km`
-      );
-    }
-
-    function handleMapClick(event) {
-      const box = document.getElementById('marsMapBox');
-      if (!box) return;
-      const rect = box.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-
-      const relX = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-      const relY = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-
-      const clickedMarsLon = relX * (MAX_MARS_AXIS_DEG * 2) - MAX_MARS_AXIS_DEG;
-      const clickedMarsLat = MAX_MARS_AXIS_DEG - relY * (MAX_MARS_AXIS_DEG * 2);
-
-      applyMarsCoordinates(
-        clickedMarsLat,
-        clickedMarsLon,
-        `Harita üzerinden Mars konumu seçildi: ${formatMarsCoordText(clickedMarsLat, clickedMarsLon)} (Dünya boylamı: ${(clickedMarsLon * 2).toFixed(2)}°).`
-      );
-    }
-
-    function useCurrentEarthLocation() {
-      if (!navigator.geolocation) {
-        setText('locationStatusNote', 'Tarayıcı konum servisini desteklemiyor; koordinatları girebilir veya haritaya tıklayabilirsin.');
-        return;
-      }
-
-      setText('locationStatusNote', 'Konumun alınıyor ve Mars 0°–90° koordinatına dönüştürülüyor...');
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const { latitude, longitude } = pos.coords;
-          const converted = convertEarthToMarsCoords(latitude, longitude);
-          applyMarsCoordinates(
-            converted.marsLatDeg,
-            converted.marsLonDeg,
-            `Konumun algılandı (${latitude.toFixed(2)}°, ${longitude.toFixed(2)}°) → Mars: ${formatMarsCoordText(converted.marsLatDeg, converted.marsLonDeg)}.`
-          );
-        },
-        () => {
-          setText('locationStatusNote', 'Konum izni verilmedi; haritaya tıklayarak veya değer girerek konum seçebilirsin.');
-        }
-      );
-    }
-
-    function resetMarsPrimeMeridian() {
-      applyMarsCoordinates(0, 0, 'Mars 0°K • 0°D sıfır noktasına dönüldü.');
-    }
-
-    function applyMarsCoordinates(newLatDeg, newLonDeg, statusMsg = '') {
-      marsSignedLat = Math.max(-MAX_MARS_AXIS_DEG, Math.min(MAX_MARS_AXIS_DEG, Number(newLatDeg) || 0));
-      marsSignedLon = Math.max(-MAX_MARS_AXIS_DEG, Math.min(MAX_MARS_AXIS_DEG, Number(newLonDeg) || 0));
-
-      const latInput = document.getElementById('earthLatInput');
-      const lonInput = document.getElementById('earthLonInput');
-      if (latInput) latInput.value = marsSignedLat.toFixed(2);
-      if (lonInput) lonInput.value = (marsSignedLon * 2).toFixed(2);
-
-      if (statusMsg) {
-        setText('locationStatusNote', statusMsg);
-      }
-
-      updateMapPinAndReadouts();
-
-      const baseMs = isLiveMode ? Date.now() : simulatedUtcMs;
-      const state = computeMarsStateFromUtcMs(baseMs);
-      viewYear = state.marsDate.year;
-      viewMonthIndex = state.marsDate.monthIndex;
-      selectedDayOfMonth = state.marsDate.dayOfMonth;
-      renderAll();
-    }
-
-    function applyManualEarthCoords() {
-      const latInput = document.getElementById('earthLatInput');
-      const lonInput = document.getElementById('earthLonInput');
-      const earthLat = latInput ? parseFloat(latInput.value) : 0;
-      const earthLon = lonInput ? parseFloat(lonInput.value) : 0;
-
-      const converted = convertEarthToMarsCoords(earthLat, earthLon);
-      applyMarsCoordinates(
-        converted.marsLatDeg,
-        converted.marsLonDeg,
-        `Manuel giriş (${Number(earthLat || 0).toFixed(2)}°, ${Number(earthLon || 0).toFixed(2)}°) → Mars: ${formatMarsCoordText(converted.marsLatDeg, converted.marsLonDeg)}.`
-      );
-    }
-
     function getYearMonths(year) {
-      const cyclePos = ((year - 1) % 22) + 1;
-      const hasJan29 = year % 2 === 0;
-      const hasJun29 = cyclePos === 11;
-      const hasSep29 = cyclePos === 22;
+      const isEvenYear = year > 0 && year % 2 === 0;
+      const cyclePos = year > 0 ? ((year - 1) % 22) + 1 : 0;
+      const isCycle11 = cyclePos === 11;
+      const isCycle22 = cyclePos === 22;
 
       return BASE_MONTHS.map((m, idx) => {
         let days = m.baseDays;
-        if (idx === 0 && hasJan29) days = 29;
-        if (idx === 10 && hasJun29) days = 29;
-        if (idx === 16 && hasSep29) days = 29;
-        return { ...m, index: idx, days };
+        if (idx === 0 && isEvenYear) days = 29;       // 2 yılda bir 29 Ocak
+        if (idx === 10 && isCycle11) days = 29;       // Her 11. yılda 29 Haziran
+        if (idx === 16 && isCycle22) days = 29;       // Her 22. yılda 29 Eylül (Süper Artık Yıl)
+        return { ...m, days };
       });
     }
 
-    function getYearLength(year) {
+    function getYearTotalSols(year) {
       return getYearMonths(year).reduce((sum, m) => sum + m.days, 0);
     }
 
-    function getYearStartSol(targetYear) {
-      let total = 0;
-      if (targetYear >= 1) {
-        for (let y = 1; y < targetYear; y++) {
-          total += getYearLength(y);
-        }
-      } else {
-        for (let y = targetYear; y < 1; y++) {
-          total -= getYearLength(y);
-        }
-      }
-      return total;
-    }
-
-    function solIndexToMarsDate(solIndex) {
+    function solIndexToDate(totalSolIndex) {
+      let remaining = totalSolIndex;
       let year = 1;
-      let startSol = getYearStartSol(1);
-      let yearLen = getYearLength(1);
 
-      if (solIndex >= 0) {
-        while (solIndex >= startSol + yearLen) {
-          startSol += yearLen;
-          year += 1;
-          yearLen = getYearLength(year);
+      if (remaining >= 0) {
+        while (true) {
+          const ySols = getYearTotalSols(year);
+          if (remaining < ySols) break;
+          remaining -= ySols;
+          year++;
         }
       } else {
-        while (solIndex < startSol) {
-          year -= 1;
-          yearLen = getYearLength(year);
-          startSol -= yearLen;
+        year = 0;
+        while (remaining < 0) {
+          const ySols = getYearTotalSols(year);
+          remaining += ySols;
+          if (remaining < 0) year--;
         }
       }
 
-      const dayInYear = solIndex - startSol;
       const months = getYearMonths(year);
-      let cursor = 0;
       let monthIndex = 0;
-      let dayOfMonth = 1;
-
       for (let i = 0; i < months.length; i++) {
-        if (dayInYear < cursor + months[i].days) {
+        if (remaining < months[i].days) {
           monthIndex = i;
-          dayOfMonth = dayInYear - cursor + 1;
           break;
         }
-        cursor += months[i].days;
+        remaining -= months[i].days;
       }
 
-      const weekdayIndex = ((solIndex % 8) + 8) % 8;
+      const day = remaining + 1;
+      const weekdayIndex = ((totalSolIndex % 8) + 8) % 8;
+
       return {
         year,
         monthIndex,
-        dayOfMonth,
-        dayInYear,
+        month: months[monthIndex],
+        day,
         weekdayIndex,
-        season: months[monthIndex].season,
-        monthName: months[monthIndex].name,
-        monthDays: months[monthIndex].days
+        weekdayName: WEEKDAYS[weekdayIndex],
+        totalSolIndex
       };
     }
 
-    function marsDateToSolIndex(year, monthIndex, dayOfMonth) {
-      const startSol = getYearStartSol(year);
-      const months = getYearMonths(year);
-      let offset = 0;
-      for (let i = 0; i < monthIndex; i++) {
-        offset += months[i].days;
+    function dateToSolIndex(year, monthIndex, day) {
+      let total = 0;
+      if (year >= 1) {
+        for (let y = 1; y < year; y++) total += getYearTotalSols(y);
+      } else {
+        for (let y = 0; y >= year; y--) total -= getYearTotalSols(y);
       }
-      return startSol + offset + (dayOfMonth - 1);
+      const months = getYearMonths(year);
+      for (let m = 0; m < monthIndex; m++) total += months[m].days;
+      return total + (day - 1);
     }
 
-    function solIndexToUtcMs(solIndex) {
-      return EPOCH_UTC_MS + solIndex * REAL_SOL_SECONDS * 1000;
-    }
+    function computeMarsState(systemMs) {
+      const elapsedSec = (systemMs - EPOCH_MS) / 1000;
+      const exactSol = elapsedSec / REAL_SOL_SECONDS;
+      const totalSolIndex = Math.floor(exactSol);
+      const secIntoSol = elapsedSec - totalSolIndex * REAL_SOL_SECONDS;
 
-    function computeMarsStateFromUtcMs(utcMs) {
-      const localOffsetSec = getLongitudeOffsetSeconds(marsSignedLon);
-      const elapsedSeconds = (utcMs - EPOCH_UTC_MS) / 1000 + localOffsetSec;
-      const solIndex = Math.floor(elapsedSeconds / REAL_SOL_SECONDS);
-      const secIntoRealSol = elapsedSeconds - solIndex * REAL_SOL_SECONDS;
+      const dateInfo = solIndexToDate(totalSolIndex);
+      const isJumpSol = totalSolIndex > 0 && (totalSolIndex % JUMP_INTERVAL_SOLS === 0);
 
-      const isJumpSol = (((solIndex % JUMP_INTERVAL_SOLS) + JUMP_INTERVAL_SOLS) % JUMP_INTERVAL_SOLS) === (JUMP_INTERVAL_SOLS - 1);
-      const normalDaySeconds = 24 * 3600;
-
-      let mode = 'normal';
       let displaySeconds = 0;
+      let mode = 'normal';
       let countdownSeconds = 0;
 
-      if (secIntoRealSol < normalDaySeconds) {
-        mode = 'normal';
-        displaySeconds = Math.floor(secIntoRealSol);
-      } else if (isJumpSol) {
-        mode = 'jump';
-        const jumpOffset = secIntoRealSol - normalDaySeconds;
-        displaySeconds = Math.floor(normalDaySeconds + jumpOffset);
-        countdownSeconds = Math.max(0, Math.ceil(JUMP_ADVANCE_SECONDS - jumpOffset));
-      } else {
-        const pauseOffset = secIntoRealSol - normalDaySeconds;
-        if (pauseOffset < NIGHT_PAUSE_SECONDS) {
-          mode = 'pause';
-          displaySeconds = normalDaySeconds - 1;
-          countdownSeconds = Math.max(0, Math.ceil(NIGHT_PAUSE_SECONDS - pauseOffset));
-        } else {
+      if (isJumpSol) {
+        // 145. solde 40 dk bekleme atlanır ve saat 1 sa 0 dk 10 sn ileri alınır
+        const normalPart = REAL_SOL_SECONDS - JUMP_ADVANCE_SECONDS;
+        if (secIntoSol < normalPart) {
+          displaySeconds = secIntoSol;
           mode = 'normal';
-          displaySeconds = Math.floor(pauseOffset - NIGHT_PAUSE_SECONDS);
+        } else {
+          mode = 'jump';
+          countdownSeconds = Math.max(0, REAL_SOL_SECONDS - secIntoSol);
+          displaySeconds = normalPart + (secIntoSol - normalPart) * 2;
+        }
+      } else {
+        if (secIntoSol < 86400) {
+          displaySeconds = secIntoSol;
+          mode = 'normal';
+        } else {
+          mode = 'pause';
+          displaySeconds = 86400;
+          countdownSeconds = Math.max(0, REAL_SOL_SECONDS - secIntoSol);
         }
       }
 
-      const marsDate = solIndexToMarsDate(solIndex);
       return {
-        utcMs,
-        solIndex,
-        marsDate,
-        mode,
+        ...dateInfo,
+        elapsedSec,
         displaySeconds,
-        countdownSeconds,
-        isJumpSol
+        mode,
+        countdownSeconds
       };
+    }
+
+    function pad2(n) {
+      return String(Math.floor(n)).padStart(2, '0');
     }
 
     function formatHMS(totalSec) {
       const s = Math.max(0, Math.floor(totalSec));
-      const hh = String(Math.floor(s / 3600) % 100).padStart(2, '0');
-      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
-      const ss = String(s % 60).padStart(2, '0');
-      return `${hh}:${mm}:${ss}`;
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      return `${pad2(h)}:${pad2(m)}:${pad2(sec)}`;
     }
 
-    function formatEarthDate(utcMs, includeTime = false) {
-      const d = new Date(utcMs);
-      const opts = includeTime
-        ? { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }
-        : { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' };
-      return d.toLocaleDateString('tr-TR', opts);
+    function formatSystemDate(ms, withTime) {
+      const d = new Date(ms);
+      const monthsTr = [
+        'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+        'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
+      ];
+      const base = `${d.getDate()} ${monthsTr[d.getMonth()]} ${d.getFullYear()}`;
+      if (!withTime) return base;
+      return `${base}, ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
     }
 
-    function getWorkLabel(weekdayIndex) {
-      if (weekdayIndex === 5) return 'Yarım Gün Mesai';
-      if (weekdayIndex === 6 || weekdayIndex === 7) return 'Tam Tatil';
-      return 'Tam Gün Mesai';
+    function getWorkStatus(weekdayIndex) {
+      if (weekdayIndex === 6 || weekdayIndex === 7) {
+        return { label: 'Tam Tatil', color: 'text-emerald-400' };
+      }
+      if (weekdayIndex === 5) {
+        return { label: 'Yarım Gün Mesai', color: 'text-amber-300' };
+      }
+      return { label: 'Tam Gün Mesai', color: 'text-emerald-400' };
     }
 
     function setText(id, text) {
@@ -916,48 +550,32 @@
       if (el) el.textContent = text;
     }
 
-    function setHtml(id, html) {
-      const el = document.getElementById(id);
-      if (el) el.innerHTML = html;
-    }
-
     function renderAll() {
-      const nowMs = isLiveMode ? Date.now() : simulatedUtcMs;
-      const state = computeMarsStateFromUtcMs(nowMs);
-      const { marsDate } = state;
+      const nowMs = isLiveMode ? Date.now() : simulatedSystemMs;
+      const state = computeMarsState(nowMs);
+      const work = getWorkStatus(state.weekdayIndex);
 
-      const btnLive = document.getElementById('btnLive');
-      if (btnLive) {
-        btnLive.className = isLiveMode
-          ? 'px-3 py-1.5 rounded-full text-xs font-semibold bg-mars text-white transition'
-          : 'px-3 py-1.5 rounded-full text-xs font-medium bg-space-850 text-gray-200 border border-white/10 transition';
+      const bannerText = document.getElementById('statusBannerText');
+      if (bannerText) {
+        if (nowMs < EPOCH_MS) {
+          const diffSec = Math.max(0, Math.floor((EPOCH_MS - nowMs) / 1000));
+          const days = Math.floor(diffSec / 86400);
+          const rem = diffSec % 86400;
+          bannerText.innerHTML = `<strong class="text-amber-300">1 Ocak 2027 Başlangıcı Bekleniyor:</strong> Takvimin başlamasına <strong>${days} gün ${formatHMS(rem)}</strong> kaldı.`;
+        } else {
+          bannerText.innerHTML = `<strong class="text-emerald-400">Aktif Mars Zamanı:</strong> Başlangıç çivisinden bu yana <strong>${state.totalSolIndex + 1}. sol</strong> yaşanıyor.`;
+        }
       }
 
-      if (nowMs < EPOCH_UTC_MS) {
-        const diffSec = Math.max(0, Math.floor((EPOCH_UTC_MS - nowMs) / 1000));
-        const days = Math.floor(diffSec / 86400);
-        const hms = formatHMS(diffSec % 86400);
-        setHtml(
-          'statusBannerText',
-          `<span class="font-semibold text-amber-400">1 Ocak 2027 Başlangıcı Bekleniyor:</span> Takvimin başlamasına <span class="font-mono font-bold text-white">${days} gün ${hms}</span> kaldı.`
-        );
-      } else {
-        const modeNote = isLiveMode ? 'Canlı Zaman Akışı' : 'Simülasyon Modu';
-        setHtml(
-          'statusBannerText',
-          `<span class="font-semibold text-emerald-400">${modeNote}:</span> Toplam geçen sol: <span class="font-mono font-bold text-white">${state.solIndex.toLocaleString('tr-TR')}</span> • 145'li sıçramaya kalan: <span class="font-mono font-bold text-white">${(JUMP_INTERVAL_SOLS - 1) - (((state.solIndex % JUMP_INTERVAL_SOLS) + JUMP_INTERVAL_SOLS) % JUMP_INTERVAL_SOLS)}</span> sol`
-        );
+      setText('seasonBadge', `${state.month.season} Mevsimi`);
+      const workBadge = document.getElementById('workStatusBadge');
+      if (workBadge) {
+        workBadge.textContent = work.label;
+        workBadge.className = work.color;
       }
 
-      const seasonEmoji = { Kış: '❄️', İlkbahar: '🌱', Yaz: '☀️', Sonbahar: '🍂' }[marsDate.season] || '🪐';
-      setText('seasonBadge', `${seasonEmoji} ${marsDate.season} Mevsimi`);
-      setText('workStatusBadge', getWorkLabel(marsDate.weekdayIndex));
-      setText(
-        'marsDateHeadline',
-        `${marsDate.year}. Yıl • ${marsDate.dayOfMonth} ${marsDate.monthName} • ${WEEKDAYS[marsDate.weekdayIndex]}`
-      );
-      setText('earthEquivalentText', `Dünya Karşılığı: ${formatEarthDate(nowMs, true)} UTC`);
-      setText('dateHeaderSummary', `${marsDate.dayOfMonth} ${marsDate.monthName} • ${marsDate.year}. Mars Yılı • ${WEEKDAYS[marsDate.weekdayIndex]}`);
+      setText('marsDateHeadline', `${state.year}. Yıl • ${state.day} ${state.month.name} • ${state.weekdayName}`);
+      setText('earthEquivalentText', `Sistem Saati Karşılığı: ${formatSystemDate(nowMs, true)}`);
 
       setText('marsClockDisplay', formatHMS(state.displaySeconds));
       if (state.mode === 'pause') {
@@ -965,14 +583,8 @@
       } else if (state.mode === 'jump') {
         setText('clockSubLabel', `145-Sol İleri Sıçrama (1 sa 0 dk 10 sn) • Kalan: ${formatHMS(state.countdownSeconds)}`);
       } else {
-        setText('clockSubLabel', 'Yerel Mars Saati');
+        setText('clockSubLabel', 'Sistem Saatine Göre Mars Saati');
       }
-
-      const reserveSec = (Math.max(0, state.solIndex) * 24.76).toFixed(1);
-      setText(
-        'liveCycleStats',
-        `Sol İndeksi: ${state.solIndex} | Yıl Uzunluğu: ${getYearLength(viewYear)} sol | Birikmiş Rezerv: +${reserveSec} sn`
-      );
 
       renderCalendar(state);
     }
@@ -983,75 +595,61 @@
 
       const months = getYearMonths(viewYear);
       const monthObj = months[viewMonthIndex];
-      const seasonTotals = {
-        Kış: months.slice(0, 5).reduce((a, b) => a + b.days, 0),
-        İlkbahar: months.slice(5, 11).reduce((a, b) => a + b.days, 0),
-        Yaz: months.slice(11, 17).reduce((a, b) => a + b.days, 0),
-        Sonbahar: months.slice(17, 24).reduce((a, b) => a + b.days, 0)
-      };
 
       setText('calMonthTitle', `${monthObj.name} • ${viewYear}. Mars Yılı`);
-      setText(
-        'calMonthMeta',
-        `${viewMonthIndex + 1}. Ay / 24 • ${monthObj.days} Sol • ${monthObj.season} (${seasonTotals[monthObj.season]} sol)`
-      );
+      setText('calMonthMeta', `${viewMonthIndex + 1}. Ay / 24 • ${monthObj.days} Sol • ${monthObj.season}`);
 
       populateQuickMonthSelect();
 
-      const firstSolOfMonth = marsDateToSolIndex(viewYear, viewMonthIndex, 1);
-      const firstWeekday = ((firstSolOfMonth % 8) + 8) % 8;
-
-      if (selectedDayOfMonth > monthObj.days) {
-        selectedDayOfMonth = monthObj.days;
-      }
+      const firstSolOfMonth = dateToSolIndex(viewYear, viewMonthIndex, 1);
+      const startOffset = ((firstSolOfMonth % 8) + 8) % 8;
 
       let html = '';
-
-      for (let i = 0; i < firstWeekday; i++) {
-        html += `<div class="h-14 rounded-xl bg-transparent"></div>`;
+      for (let i = 0; i < startOffset; i++) {
+        html += `<div class="h-14 rounded-xl border border-white/5 bg-space-950/40"></div>`;
       }
 
       for (let d = 1; d <= monthObj.days; d++) {
-        const daySol = firstSolOfMonth + (d - 1);
-        const wd = ((daySol % 8) + 8) % 8;
-        const isPast = daySol < currentState.solIndex;
-        const isToday = daySol === currentState.solIndex;
-        const isWeekend = wd === 6 || wd === 7;
-        const isHalfDay = wd === 5;
+        const solIdx = firstSolOfMonth + (d - 1);
+        const wIdx = ((solIdx % 8) + 8) % 8;
+        const isToday = solIdx === currentState.totalSolIndex;
+        const isPast = solIdx < currentState.totalSolIndex;
         const isSelected = d === selectedDayOfMonth;
+        const isWeekend = wIdx === 6 || wIdx === 7;
+        const isHalfDay = wIdx === 5;
 
-        let cls = 'h-14 rounded-xl p-2 border flex flex-col justify-between text-left transition ';
+        let classes = 'h-14 rounded-xl border p-2 flex flex-col justify-between text-left transition ';
         if (isToday) {
-          cls += 'today-glow border-mars ';
+          classes += 'today-glow border-mars text-white ';
         } else if (isWeekend) {
-          cls += 'weekend-day ';
+          classes += 'weekend-day text-gray-100 ';
         } else {
-          cls += 'bg-space-850 border-white/5 ';
+          classes += 'bg-space-850 border-white/10 text-gray-100 ';
         }
 
-        if (isPast && !isToday) {
-          cls += 'past-day ';
-        }
-        if (isSelected && !isToday) {
-          cls += 'ring-1 ring-white/40 ';
+        if (isPast && !isToday) classes += 'past-day ';
+        if (isSelected && !isToday) classes += 'border-mars ';
+
+        let badge = '';
+        if (isToday) {
+          badge = `<span class="text-[11px] font-bold text-mars-light">Bugün</span>`;
+        } else if (isPast) {
+          badge = `<span class="text-xs font-bold text-emerald-400">✓</span>`;
+        } else if (isHalfDay) {
+          badge = `<span class="text-[11px] text-amber-300">½ Gün</span>`;
+        } else {
+          badge = `<span class="text-[11px] text-gray-400">${WEEKDAYS[wIdx]}</span>`;
         }
 
-        const dayNumStyle = isPast && !isToday ? 'line-through text-gray-400' : 'text-white';
-        const subLabel = isToday
-          ? '<span class="text-mars-light font-semibold">Bugün</span>'
-          : isPast
-          ? '<span class="text-emerald-400 font-bold">✓</span>'
-          : isHalfDay
-          ? '<span class="text-amber-300">½ Gün</span>'
-          : `<span class="text-gray-500">${WEEKDAYS[wd]}</span>`;
+        const numClass = isPast && !isToday ? 'line-through text-gray-400' : 'text-white';
 
         html += `
-          <button onclick="selectDay(${d})" class="${cls}">
+          <button onclick="selectDay(${d})" class="${classes}">
             <div class="flex items-center justify-between w-full">
-              <span class="text-sm font-bold tabular-nums ${dayNumStyle}">${d}</span>
-              <span class="text-[11px]">${subLabel}</span>
+              <span class="text-sm font-bold ${numClass}">${d}</span>
+              ${badge}
             </div>
-            <div class="text-[11px] text-gray-400 truncate">${d} ${monthObj.name.replace('M-', '')}</div>
+            <div class="text-[11px] text-gray-400">${d} ${monthObj.name}</div>
           </button>
         `;
       }
@@ -1060,24 +658,17 @@
       updateSelectedFooter();
     }
 
-    function selectDay(day) {
-      selectedDayOfMonth = day;
-      renderAll();
-    }
-
     function updateSelectedFooter() {
       const months = getYearMonths(viewYear);
       const monthObj = months[viewMonthIndex];
       const safeDay = Math.min(selectedDayOfMonth, monthObj.days);
-      const sol = marsDateToSolIndex(viewYear, viewMonthIndex, safeDay);
-      const wd = ((sol % 8) + 8) % 8;
-      const utcMs = solIndexToUtcMs(sol);
+      const solIdx = dateToSolIndex(viewYear, viewMonthIndex, safeDay);
+      const wIdx = ((solIdx % 8) + 8) % 8;
+      const work = getWorkStatus(wIdx);
+      const earthMs = EPOCH_MS + solIdx * REAL_SOL_SECONDS * 1000;
 
-      setText(
-        'selectedDaySummary',
-        `${safeDay} ${monthObj.name}, ${viewYear}. Yıl (${WEEKDAYS[wd]}) • ${getWorkLabel(wd)}`
-      );
-      setText('selectedDayEarth', `Dünya Tarihi: ${formatEarthDate(utcMs, false)} UTC`);
+      setText('selectedDaySummary', `${safeDay} ${monthObj.name}, ${viewYear}. Yıl (${WEEKDAYS[wIdx]}) • ${work.label}`);
+      setText('selectedDayEarth', `Dünya Tarihi: ${formatSystemDate(earthMs, false)}`);
     }
 
     function populateQuickMonthSelect() {
@@ -1089,74 +680,52 @@
         .join('');
     }
 
-    function toggleDatePicker() {
-      const panel = document.getElementById('datePickerPanel');
-      if (!panel) return;
-      panel.classList.toggle('hidden');
-
-      const input = document.getElementById('simDateInput');
-      if (input && !input.value) {
-        const baseMs = isLiveMode ? Date.now() : simulatedUtcMs;
-        input.value = new Date(baseMs).toISOString().slice(0, 16);
-      }
-    }
-
-    function applySimulatedDate() {
-      const input = document.getElementById('simDateInput');
-      if (!input || !input.value) return;
-      const parsed = Date.parse(input.value + ':00Z');
-      if (Number.isNaN(parsed)) return;
-
-      isLiveMode = false;
-      simulatedUtcMs = parsed;
-      const state = computeMarsStateFromUtcMs(simulatedUtcMs);
-      viewYear = state.marsDate.year;
-      viewMonthIndex = state.marsDate.monthIndex;
-      selectedDayOfMonth = state.marsDate.dayOfMonth;
-      renderAll();
-    }
-
     function setLiveMode() {
       isLiveMode = true;
-      const state = computeMarsStateFromUtcMs(Date.now());
-      viewYear = state.marsDate.year;
-      viewMonthIndex = state.marsDate.monthIndex;
-      selectedDayOfMonth = state.marsDate.dayOfMonth;
+      const btnLive = document.getElementById('btnLive');
+      if (btnLive) btnLive.className = 'px-3 py-1.5 rounded-full text-xs font-semibold bg-mars text-white transition';
+      const st = computeMarsState(Date.now());
+      viewYear = st.year;
+      viewMonthIndex = st.monthIndex;
+      selectedDayOfMonth = st.day;
       renderAll();
     }
 
-    function jumpToYear(year) {
+    function jumpToYear(targetYear) {
       isLiveMode = false;
-      viewYear = year;
+      const btnLive = document.getElementById('btnLive');
+      if (btnLive) btnLive.className = 'px-3 py-1.5 rounded-full text-xs font-medium bg-space-850 text-gray-200 border border-white/10 transition';
+      const solIdx = dateToSolIndex(targetYear, 0, 1);
+      simulatedSystemMs = EPOCH_MS + solIdx * REAL_SOL_SECONDS * 1000 + 8 * 3600 * 1000;
+      viewYear = targetYear;
       viewMonthIndex = 0;
       selectedDayOfMonth = 1;
-      const sol = marsDateToSolIndex(viewYear, viewMonthIndex, selectedDayOfMonth);
-      simulatedUtcMs = solIndexToUtcMs(sol);
       renderAll();
     }
 
     function jumpToCurrentMonth() {
-      const nowMs = isLiveMode ? Date.now() : simulatedUtcMs;
-      const state = computeMarsStateFromUtcMs(nowMs);
-      viewYear = state.marsDate.year;
-      viewMonthIndex = state.marsDate.monthIndex;
-      selectedDayOfMonth = state.marsDate.dayOfMonth;
+      const nowMs = isLiveMode ? Date.now() : simulatedSystemMs;
+      const st = computeMarsState(nowMs);
+      viewYear = st.year;
+      viewMonthIndex = st.monthIndex;
+      selectedDayOfMonth = st.day;
+      renderAll();
+    }
+
+    function selectDay(day) {
+      selectedDayOfMonth = day;
       renderAll();
     }
 
     function stepMonth(delta) {
-      let nextMonth = viewMonthIndex + delta;
-      let nextYear = viewYear;
-      while (nextMonth < 0) {
-        nextMonth += 24;
-        nextYear -= 1;
+      viewMonthIndex += delta;
+      if (viewMonthIndex > 23) {
+        viewMonthIndex = 0;
+        viewYear++;
+      } else if (viewMonthIndex < 0) {
+        viewMonthIndex = 23;
+        viewYear--;
       }
-      while (nextMonth >= 24) {
-        nextMonth -= 24;
-        nextYear += 1;
-      }
-      viewYear = nextYear;
-      viewMonthIndex = nextMonth;
       selectedDayOfMonth = 1;
       renderAll();
     }
@@ -1168,24 +737,44 @@
       renderAll();
     }
 
-    function toggleTechDetails() {
-      const panel = document.getElementById('techDetailsPanel');
-      const chevron = document.getElementById('techChevron');
-      if (!panel) return;
-      const isHidden = panel.classList.toggle('hidden');
-      if (chevron) chevron.textContent = isHidden ? '▼' : '▲';
+    function enterFullScreenMode() {
+      document.body.classList.add('fullscreen-mode');
+      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      updateMapPinAndReadouts();
-      window.addEventListener('resize', drawMarsSurfaceMap);
-      const initialState = computeMarsStateFromUtcMs(Date.now());
-      viewYear = initialState.marsDate.year;
-      viewMonthIndex = initialState.marsDate.monthIndex;
-      selectedDayOfMonth = initialState.marsDate.dayOfMonth;
-      renderAll();
-      setInterval(renderAll, 1000);
+    function exitFullScreenMode() {
+      document.body.classList.remove('fullscreen-mode');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.body.classList.contains('fullscreen-mode')) {
+        exitFullScreenMode();
+      }
     });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && document.body.classList.contains('fullscreen-mode')) {
+        document.body.classList.remove('fullscreen-mode');
+      }
+    });
+
+    // İlk yükleme ve canlı saat döngüsü
+    const initialState = computeMarsState(Date.now());
+    viewYear = initialState.year;
+    viewMonthIndex = initialState.monthIndex;
+    selectedDayOfMonth = initialState.day;
+    renderAll();
+
+    setInterval(() => {
+      if (isLiveMode) {
+        renderAll();
+      }
+    }, 1000);
   </script>
 </body>
 </html>
